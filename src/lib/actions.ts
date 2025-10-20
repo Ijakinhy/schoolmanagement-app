@@ -40,7 +40,8 @@ export const createSubject = async (currentState: { success: boolean, error: boo
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: error instanceof Error ? error.message : "Something went wrong"
         }
 
     }
@@ -63,7 +64,8 @@ export const deleteSubject = async (currentState: { success: boolean, error: boo
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: error instanceof Error ? error.message : "Something went wrong"
         }
     }
 }
@@ -96,7 +98,8 @@ export const createUpdateClass = async (currentState: { success: boolean, error:
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: error instanceof Error ? error.message : "Something went wrong"
         }
 
     }
@@ -119,7 +122,8 @@ export const deleteClass = async (currentState: { success: boolean, error: boole
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: error instanceof Error ? error.message : "Something went wrong"
         }
     }
 }
@@ -209,7 +213,8 @@ export const createUpdateTeacher = async (currentState: { success: boolean, erro
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: error instanceof Error ? error.message : "Something went wrong"
         }
 
     }
@@ -233,7 +238,8 @@ export const deleteTeacher = async (currentState: { success: boolean, error: boo
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: error instanceof Error ? error.message : "Something went wrong"
         }
     }
 }
@@ -316,7 +322,8 @@ export const createUpdateStudent = async (currentState: { success: boolean, erro
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: error instanceof Error ? error.message : "Something went wrong"
         }
 
     }
@@ -340,7 +347,8 @@ export const deleteStudent = async (currentState: { success: boolean, error: boo
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: error instanceof Error ? error.message : "Something went wrong"
         }
     }
 }
@@ -420,7 +428,8 @@ export const createUpdateParent = async (currentState: { success: boolean, error
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: error instanceof Error ? error.message : "Something went wrong"
         }
 
     }
@@ -431,7 +440,7 @@ export const deleteParent = async (currentState: { success: boolean, error: bool
     const id = data.get("id") as string
     try {
         (await clerkClient()).users.deleteUser(id)
-        await prisma.teacher.delete({
+        await prisma.parent.delete({
             where: {
                 id: id
             }
@@ -444,7 +453,8 @@ export const deleteParent = async (currentState: { success: boolean, error: bool
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: error instanceof Error ? error.message : "Something went wrong"
         }
     }
 }
@@ -490,6 +500,7 @@ export const createUpdateLesson = async (currentState: { success: boolean, error
                 }
 
             })
+
             return {
                 success: true,
                 error: false
@@ -499,7 +510,8 @@ export const createUpdateLesson = async (currentState: { success: boolean, error
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: error instanceof Error ? error.message : "Something went wrong"
         }
 
     }
@@ -522,7 +534,8 @@ export const deleteLesson = async (currentState: { success: boolean, error: bool
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: error instanceof Error ? error.message : "Something went wrong"
         }
     }
 }
@@ -574,7 +587,8 @@ export const createUpdateExam = async (currentState: { success: boolean, error: 
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: error instanceof Error ? error.message : "Something went wrong"
         }
 
     }
@@ -597,7 +611,8 @@ export const deleteExam = async (currentState: { success: boolean, error: boolea
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: error instanceof Error ? error.message : "Something went wrong"
         }
     }
 }
@@ -650,7 +665,8 @@ export const createUpdateAssignment = async (currentState: { success: boolean, e
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: error instanceof Error ? error.message : "Something went wrong"
         }
 
     }
@@ -673,7 +689,8 @@ export const deleteAssignment = async (currentState: { success: boolean, error: 
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: error instanceof Error ? error.message : "Something went wrong"
         }
     }
 }
@@ -713,7 +730,8 @@ export const createUpdateResult = async (currentState: { success: boolean, error
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: error instanceof Error ? error.message : "Something went wrong"
         }
 
     }
@@ -736,7 +754,8 @@ export const deleteResult = async (currentState: { success: boolean, error: bool
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: error instanceof Error ? error.message : "Something went wrong"
         }
     }
 }
@@ -777,7 +796,8 @@ export const createUpdateAttendance = async (currentState: { success: boolean, e
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: error instanceof Error ? error.message : "Something went wrong"
         }
 
     }
@@ -800,7 +820,8 @@ export const deleteAttendance = async (currentState: { success: boolean, error: 
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: error instanceof Error ? error.message : "Something went wrong"
         }
     }
 }
@@ -840,7 +861,8 @@ export const createUpdateEvent = async (currentState: { success: boolean, error:
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: error instanceof Error ? error.message : "Something went wrong"
         }
 
     }
@@ -863,7 +885,8 @@ export const deleteEvent = async (currentState: { success: boolean, error: boole
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: error instanceof Error ? error.message : "Something went wrong"
         }
     }
 }
@@ -902,7 +925,8 @@ export const createUpdateAnnouncement = async (currentState: { success: boolean,
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: error instanceof Error ? error.message : "Something went wrong"
         }
 
     }
@@ -925,7 +949,8 @@ export const deleteAnnouncement = async (currentState: { success: boolean, error
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: error instanceof Error ? error.message : "Something went wrong"
         }
     }
 }

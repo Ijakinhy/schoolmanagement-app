@@ -49,10 +49,13 @@ const ParentForm = ({
   useEffect(() => {
     if (state.success) {
       toast(
-        `Teacher ${type === "create" ? "created" : "updated"} successfully`
+        `Parent ${type === "create" ? "created" : "updated"} successfully`
       );
       reset()
       router.refresh();
+    }
+    if (state.error) {
+      toast.error(state.message);
     }
   }, [state, router, type]);
 

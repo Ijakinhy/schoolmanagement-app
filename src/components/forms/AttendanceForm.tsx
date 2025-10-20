@@ -55,6 +55,9 @@ const AttendaceForm = ({
       reset()
       router.refresh();
     }
+    if (state.error) {
+      toast.error(state.message);
+    }
   }, [state, router, type]);
 
 

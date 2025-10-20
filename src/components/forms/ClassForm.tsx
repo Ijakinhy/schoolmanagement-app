@@ -53,10 +53,13 @@ const ClassForm = ({
   useEffect(() => {
     if (state.success) {
       toast(
-        `Subject ${type === "create" ? "created" : "updated"} successfully`
+        `Class ${type === "create" ? "created" : "updated"} successfully`
       );
       // reset();
       router.refresh();
+    }
+    if (state.error) {
+      toast.error(state.message);
     }
   }, [state, router, type]);
 
