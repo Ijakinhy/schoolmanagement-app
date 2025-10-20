@@ -61,6 +61,9 @@ const SubjectForm = ({
       resetField("teachers");
       router.refresh();
     }
+    if (state.error) {
+      toast.error(state.message);
+    }
   }, [state, resetField, router, type]);
 
 

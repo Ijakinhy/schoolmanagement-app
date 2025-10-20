@@ -52,10 +52,13 @@ const AnnouncementForm = ({
   useEffect(() => {
     if (state.success) {
       toast(
-        `Event ${type === "create" ? "created" : "updated"} successfully`
+        `Announcement ${type === "create" ? "created" : "updated"} successfully`
       );
       reset();
       router.refresh();
+    }
+    if (state.error) {
+      toast.error(state.message);
     }
   }, [state, router, type]);
 
