@@ -3,8 +3,8 @@ import Image from "next/image";
 import { PieChart, Pie, Sector, Cell, ResponsiveContainer } from "recharts";
 
 const data = [
-  { name: "Group A", value: 92, fill: "#C3EBFA" },
-  { name: "Group B", value: 8, fill: "#FAE27C" },
+  { name: "Group A", value: 92, fill: "#1E40AF" },
+  { name: "Group B", value: 8, fill: "#E0F2FE" },
 ];
 
 const Performance = () => {

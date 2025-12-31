@@ -14,12 +14,31 @@ const config: Config = {
           "conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))",
       },
       colors: {
-        uiSky: "#C3EBFA",
-        uiSkyLight: "#EDF9FD",
-        uiPurple: "#CFCEFF",
-        uiPurpleLight: "#F1F0FF",
-        uiYellow: "#FAE27C",
-        uiYellowLight: "#FEFCE8",
+        // Primary blue colors
+        primary: "#1E40AF",
+        primaryLight: "#3B82F6",
+        primaryDark: "#1E3A8A",
+        // Secondary gray colors
+        secondary: "#64748B",
+        secondaryLight: "#94A3B8",
+        // Accent cyan colors
+        accent: "#0EA5E9",
+        accentLight: "#E0F2FE",
+        // Semantic colors
+        success: "#10B981",
+        warning: "#F59E0B",
+        danger: "#EF4444",
+        // Background colors
+        bgMain: "#EFF6FF",
+        bgCard: "#FFFFFF",
+        bgSidebar: "#1E293B",
+        // Keep old colors for backward compatibility during migration
+        uiSky: "#0EA5E9",
+        uiSkyLight: "#E0F2FE",
+        uiPurple: "#1E40AF",
+        uiPurpleLight: "#DBEAFE",
+        uiYellow: "#3B82F6",
+        uiYellowLight: "#EFF6FF",
       },
     },
   },

@@ -107,11 +107,11 @@ const Pagination = ({ page, count }: { page: number; count: number }) => {
               type="button"
               key={key}
               className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${page === item
-                ? "bg-uiSky text-white" // Ensure uiSky is defined in your Tailwind config
+                ? "bg-primary text-white"
                 : "bg-slate-200 hover:bg-slate-300 text-slate-700"
                 } ${page === item ? 'cursor-default' : 'hover:bg-slate-300'}`}
               onClick={() => changePage(item as number)}
-              disabled={page === item} // Disable current page button
+              disabled={page === item}
               aria-label={`Go to page ${item}`}
               {...(page === item && { "aria-current": "page" })}
             >

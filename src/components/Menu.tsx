@@ -2,8 +2,22 @@ import { getCurrentUserAndRole } from "@/lib/utils";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { BookOpen, ClipboardList } from "lucide-react";
 
-const menuItems = [
+type MenuItem = {
+  icon: string;
+  label: string;
+  href: string;
+  visible: string[];
+  lucideIcon?: "subjects" | "results";
+};
+
+type MenuSection = {
+  title: string;
+  items: MenuItem[];
+};
+
+const menuItems: MenuSection[] = [
   {
     title: "MENU",
     items: [
@@ -36,6 +50,7 @@ const menuItems = [
         label: "Subjects",
         href: "/list/subjects",
         visible: ["admin"],
+        lucideIcon: "subjects",
       },
       {
         icon: "/class.png",
@@ -66,6 +81,7 @@ const menuItems = [
         label: "Results",
         href: "/list/results",
         visible: ["admin", "teacher", "student", "parent"],
+        lucideIcon: "results",
       },
       {
         icon: "/attendance.png",
@@ -130,18 +146,28 @@ const Menu = async () => {
     <div className="mt-4 text-sm">
       {menuItems.map((i) => (
         <div className="flex flex-col gap-2" key={i.title}>
-          <span className="hidden lg:block text-gray-400 font-light my-4">
+          <span className="hidden lg:block text-slate-400 font-light my-4 uppercase text-xs tracking-wider">
             {i.title}
           </span>
           {i.items.map((item) => {
             if (item.visible.includes(role)) {
+              const renderIcon = () => {
+                if (item.lucideIcon === "subjects") {
+                  return <BookOpen size={20} className="text-slate-300" />;
+                }
+                if (item.lucideIcon === "results") {
+                  return <ClipboardList size={20} className="text-slate-300" />;
+                }
+                return <Image src={item.icon} alt="" width={20} height={20} className="brightness-0 invert" />;
+              };
+
               return (
                 <Link
                   href={item.href}
                   key={item.label}
-                  className="flex items-center justify-center lg:justify-start gap-4 text-gray-500 py-2 md:px-2 rounded-md hover:bg-uiSkyLight"
+                  className="flex items-center justify-center lg:justify-start gap-4 text-slate-300 py-2.5 md:px-3 rounded-lg hover:bg-slate-700/50 hover:text-white transition-colors"
                 >
-                  <Image src={item.icon} alt="" width={20} height={20} />
+                  {renderIcon()}
                   <span className="hidden lg:block">{item.label}</span>
                 </Link>
               );

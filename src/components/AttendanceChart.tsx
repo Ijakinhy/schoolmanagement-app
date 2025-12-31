@@ -37,13 +37,13 @@ const AttendanceChart = ({data}:{data:{name:string,present:number,absent:number}
           />
           <Bar
             dataKey="present"
-            fill="#FAE27C"
+            fill="#1E40AF"
             legendType="circle"
             radius={[10, 10, 0, 0]}
           />
           <Bar
             dataKey="absent"
-            fill="#C3EBFA"
+            fill="#0EA5E9"
             legendType="circle"
             radius={[10, 10, 0, 0]}
           />

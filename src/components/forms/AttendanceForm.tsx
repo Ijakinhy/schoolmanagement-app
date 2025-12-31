@@ -133,8 +133,8 @@ const AttendaceForm = ({
 
       </div>
       {errors.root && <p className="text-red-500">{errors.root.message}</p>}
-      <button type="submit" className="bg-blue-400 text-white p-2 rounded-md">
-        {type === "create" ? "Create" : "update"}
+      <button type="submit" className="bg-primary hover:bg-primaryDark text-white p-2 rounded-md transition-colors">
+        {type === "create" ? "Create" : "Update"}
       </button>
     </form>
   );

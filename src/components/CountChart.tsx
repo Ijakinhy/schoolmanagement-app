@@ -20,12 +20,12 @@ const CountChart = ({boys,girls}:{boys: number, girls: number}) => {
     {
       name: "Girls",
       count: girls,
-      fill: "#FAE27C",
+      fill: "#0EA5E9",
     },
     {
       name: "Boys",
       count: boys,
-      fill: "#C3EBFA",
+      fill: "#1E40AF",
     },
   ];
   return (

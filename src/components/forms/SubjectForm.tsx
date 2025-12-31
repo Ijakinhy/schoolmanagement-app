@@ -98,7 +98,7 @@ const SubjectForm = ({
       {state.error && (
         <p className="text-xs text-red-400">Something went wrong</p>
       )}
-      <button className="bg-blue-400 text-white p-2 rounded-md">
+      <button className="bg-primary hover:bg-primaryDark text-white p-2 rounded-md transition-colors">
         {type === "create" ? "Create" : "Update"}
       </button>
     </form>

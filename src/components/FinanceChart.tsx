@@ -117,13 +117,13 @@ const FinanceChart = () => {
           <Line
             type="monotone"
             dataKey="income"
-            stroke="#C3EBFA"
+            stroke="#1E40AF"
             strokeWidth={5}
           />
           <Line
             type="monotone"
             dataKey="expense"
-            stroke="#CFCEFF"
+            stroke="#0EA5E9"
             strokeWidth={5}
           />
         </LineChart>

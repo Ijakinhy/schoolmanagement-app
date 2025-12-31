@@ -249,7 +249,7 @@ const TeacherForm = ({
           );
         }}
       </CldUploadWidget>
-      <button type="submit" className="bg-blue-400 text-white p-2 rounded-md">
+      <button type="submit" className="bg-primary hover:bg-primaryDark text-white p-2 rounded-md transition-colors">
         {type === "create" ? "Create" : "Update"}
       </button>
     </form>

@@ -14,6 +14,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { ITEM_PER_PAGE } from "@/lib/setting";
 import { getCurrentUserAndRole } from "@/lib/utils";
+import { Eye } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -53,8 +54,8 @@ const renderRow = async (student: StudentList) => {
       <td>
         <div className="flex items-center gap-2">
           <Link href={`/list/students/${student.id}`}>
-            <button className="w-7 h-7 flex items-center justify-center rounded-full bg-uiSky">
-              <Image src="/view.png" alt="" width={16} height={16} />
+            <button className="w-7 h-7 flex items-center justify-center rounded-full bg-accent">
+              <Eye size={16} className="text-white" />
             </button>
           </Link>
           {role === "admin" && (

@@ -2,12 +2,12 @@
 
 import { deleteAnnouncement, deleteAssignment, deleteAttendance, deleteClass, deleteEvent, deleteExam, deleteLesson, deleteParent, deleteResult, deleteStudent, deleteSubject, deleteTeacher } from "@/lib/actions";
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { memo, useCallback, useEffect, useState } from "react";
 import { useFormState } from "react-dom";
 import { toast } from "react-toastify";
 import { FormContainerProps } from "./FormContainer";
+import { Plus, Pencil, Trash2, X } from "lucide-react";
 
 const TeacherForm = dynamic(() => import("./forms/TeacherForm"), {
   loading: () => <h1>Loading...</h1>,
@@ -79,14 +79,10 @@ const FormModal = ({
   const size = type === "create" ? "w-8 h-8" : "w-7 h-7";
   const bgColor =
     type === "create"
-      ? "bg-uiYellow"
+      ? "bg-primary"
       : type === "update"
-        ? table === "teacher" || table === "student"
-          ? "bg-uiYellow"
-          : "bg-uiSky"
-        : "bg-uiPurple";
-
-  // const bgColor = type === "create" ? "bg-uiYellow" : "bg-uiYellow";
+        ? "bg-accent"
+        : "bg-danger";
 
   const [open, setOpen] = useState(false);
   type DeleteActions = {
@@ -145,13 +141,27 @@ const FormModal = ({
     return "Form not found!";
   }, [type, id, table, data]);
 
+  // Get the appropriate Lucide icon based on type
+  const getIcon = () => {
+    switch (type) {
+      case "create":
+        return <Plus size={16} className="text-white" />;
+      case "update":
+        return <Pencil size={14} className="text-white" />;
+      case "delete":
+        return <Trash2 size={14} className="text-white" />;
+      default:
+        return <Plus size={16} className="text-white" />;
+    }
+  };
+
   return (
     <>
       <button
         className={`${size} flex items-center justify-center rounded-full ${bgColor}`}
         onClick={() => setOpen(true)}
       >
-        <Image src={`/${type}.png`} alt={type} width={16} height={16} />
+        {getIcon()}
       </button>
       {open && (
         <div className="w-full h-full overflow-y-hidden fixed left-0 top-0 bg-black bg-opacity-60 z-50 flex items-center justify-center">
@@ -161,7 +171,7 @@ const FormModal = ({
               className="absolute top-4 right-4 cursor-pointer"
               onClick={() => setOpen(false)}
             >
-              <Image src="/close.png" alt="" width={14} height={14} />
+              <X size={14} className="text-gray-500 hover:text-gray-700" />
             </div>
           </div>
         </div>
