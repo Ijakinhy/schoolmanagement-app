@@ -46,6 +46,7 @@ const TeacherForm = ({
   const [state, formAction] = useFormState(createUpdateTeacher, {
     success: false,
     error: false,
+    message: undefined,
   });
 
 
@@ -56,13 +57,15 @@ const TeacherForm = ({
   const router = useRouter();
   useEffect(() => {
     if (state.success) {
-      toast(
+      toast.success(
         `Teacher ${type === "create" ? "created" : "updated"} successfully`
       );
       reset()
       router.refresh();
+    } else if (state.error) {
+      toast.error(state.message || "Something went wrong. Please try again.");
     }
-  }, [state, router, type]);
+  }, [state, router, type, reset]);
 
   return (
     <form method="POST" className="flex flex-col gap-8" onSubmit={onSubmit}>

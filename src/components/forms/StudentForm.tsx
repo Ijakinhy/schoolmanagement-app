@@ -44,6 +44,7 @@ const StudentForm = ({
   const [state, formAction] = useFormState(createUpdateStudent, {
     success: false,
     error: false,
+    message: undefined,
   });
 
 
@@ -54,13 +55,15 @@ const StudentForm = ({
   const router = useRouter();
   useEffect(() => {
     if (state.success) {
-      toast(
+      toast.success(
         `Student ${type === "create" ? "created" : "updated"} successfully`
       );
       reset()
       router.refresh();
+    } else if (state.error) {
+      toast.error(state.message || "Something went wrong. Please try again.");
     }
-  }, [state, router, type]);
+  }, [state, router, type, reset]);
 
 
   return (

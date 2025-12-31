@@ -2,6 +2,63 @@
 import { clerkClient } from "@clerk/nextjs/server"
 import { AnnouncementSchema, AssignmentSchema, AttendanceSchema, ClassSchema, EventSchema, ExamSchema, LessonSchema, ParentSchema, ResultSchema, StudentSchema, SubjectSchema, TeacherSchema } from "./datasource"
 import { prisma } from "./prisma"
+import { Prisma } from "@/generated/prisma"
+
+// Type for action state with optional error message
+export type ActionState = {
+    success: boolean;
+    error: boolean;
+    message?: string;
+};
+
+// Helper to extract user-friendly messages from Prisma errors
+function getPrismaErrorMessage(error: unknown): string {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        if (error.code === "P2002") {
+            // Unique constraint violation
+            // Target can be array of fields or constraint name string
+            const target = error.meta?.target;
+            let fieldName = "";
+
+            if (Array.isArray(target) && target.length > 0) {
+                // Format: ["email"] or ["username"]
+                fieldName = target[0];
+            } else if (typeof target === "string") {
+                // Format: "Student_email_key" or "Teacher_username_key"
+                // Extract field name from constraint name
+                const match = target.match(/_([a-z]+)_key$/i);
+                if (match) {
+                    fieldName = match[1];
+                }
+            }
+
+            if (fieldName) {
+                const fieldMap: Record<string, string> = {
+                    username: "Username",
+                    email: "Email",
+                    phone: "Phone number",
+                };
+                const displayName = fieldMap[fieldName.toLowerCase()] || fieldName;
+                return `${displayName} is already in use. Please choose a different one.`;
+            }
+            return "A record with this information already exists.";
+        }
+        if (error.code === "P2003") {
+            return "Referenced record not found. Please check your selections.";
+        }
+        if (error.code === "P2025") {
+            return "Record not found. It may have been deleted.";
+        }
+    }
+    // Handle Clerk errors
+    if (error && typeof error === "object" && "errors" in error) {
+        const clerkError = error as { errors?: Array<{ message?: string }> };
+        if (clerkError.errors?.[0]?.message) {
+            return clerkError.errors[0].message;
+        }
+    }
+    return "An unexpected error occurred. Please try again.";
+}
 
 export const createSubject = async (currentState: { success: boolean, error: boolean }, data: SubjectSchema) => {
     try {
@@ -126,9 +183,10 @@ export const deleteClass = async (currentState: { success: boolean, error: boole
 
 // teacher
 
-export const createUpdateTeacher = async (currentState: { success: boolean, error: boolean }, data: TeacherSchema) => {
+export const createUpdateTeacher = async (currentState: ActionState, data: TeacherSchema): Promise<ActionState> => {
     try {
         if (data.id) {
+            // UPDATE existing teacher
             const clerk = await clerkClient();
             const user = await clerk.users.updateUser(data.id, {
                 username: data.username,
@@ -165,58 +223,73 @@ export const createUpdateTeacher = async (currentState: { success: boolean, erro
             }
 
         } else {
+            // CREATE new teacher with cleanup on failure
             const clerk = await clerkClient();
-            const user = await clerk.users.createUser({
-                username: data.username,
-                firstName: data.name,
-                lastName: data.surname,
-                password: data.password,
-                publicMetadata: {
-                    role: "teacher",
-                },
-                skipLegalChecks: true,
-                skipPasswordChecks: true,
-                skipPasswordRequirement: true
-            });
+            let createdUserId: string | null = null;
 
-
-            await prisma.teacher.create({
-                data: {
-                    id: user.id,
+            try {
+                const user = await clerk.users.createUser({
                     username: data.username,
-                    name: data.name,
-                    surname: data.surname,
-                    address: data.address,
-                    email: data.email,
-                    phone: data.phone,
-                    image: data.image,
-                    sex: data.sex,
-                    birthday: data.birthday,
-                    subjects: {
-                        connect: data.subjects?.map((subjectId) => ({ id: subjectId }))
+                    firstName: data.name,
+                    lastName: data.surname,
+                    password: data.password,
+                    publicMetadata: {
+                        role: "teacher",
                     },
-                    classes: {
-                        connect: data.classes?.map((classId) => ({ id: classId }))
+                    skipLegalChecks: true,
+                    skipPasswordChecks: true,
+                    skipPasswordRequirement: true
+                });
+                createdUserId = user.id;
+
+                await prisma.teacher.create({
+                    data: {
+                        id: user.id,
+                        username: data.username,
+                        name: data.name,
+                        surname: data.surname,
+                        address: data.address,
+                        email: data.email,
+                        phone: data.phone,
+                        image: data.image,
+                        sex: data.sex,
+                        birthday: data.birthday,
+                        subjects: {
+                            connect: data.subjects?.map((subjectId) => ({ id: subjectId }))
+                        },
+                        classes: {
+                            connect: data.classes?.map((classId) => ({ id: classId }))
+                        }
+                    }
+                })
+                return {
+                    success: true,
+                    error: false
+                }
+            } catch (prismaError) {
+                // Cleanup: Delete the Clerk user if Prisma creation failed
+                if (createdUserId) {
+                    try {
+                        await clerk.users.deleteUser(createdUserId);
+                        console.log(`Cleaned up orphaned Clerk user: ${createdUserId}`);
+                    } catch (cleanupError) {
+                        console.error("Failed to cleanup Clerk user:", cleanupError);
                     }
                 }
-            })
-            return {
-                success: true,
-                error: false
+                throw prismaError;
             }
         }
     } catch (error) {
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: getPrismaErrorMessage(error)
         }
-
     }
-
 }
 
-export const deleteTeacher = async (currentState: { success: boolean, error: boolean }, data: FormData) => {
+export const deleteTeacher = async (currentState: ActionState, data: FormData): Promise<ActionState> => {
     const id = data.get("id") as string
     try {
         (await clerkClient()).users.deleteUser(id)
@@ -233,16 +306,18 @@ export const deleteTeacher = async (currentState: { success: boolean, error: boo
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: getPrismaErrorMessage(error)
         }
     }
 }
 
-// student  
+// student
 
-export const createUpdateStudent = async (currentState: { success: boolean, error: boolean }, data: StudentSchema) => {
+export const createUpdateStudent = async (currentState: ActionState, data: StudentSchema): Promise<ActionState> => {
     try {
         if (data.id) {
+            // UPDATE existing student
             const clerk = await clerkClient();
             const user = await clerk.users.updateUser(data.id, {
                 username: data.username,
@@ -276,54 +351,70 @@ export const createUpdateStudent = async (currentState: { success: boolean, erro
             }
 
         } else {
+            // CREATE new student with cleanup on failure
             const clerk = await clerkClient();
-            const user = await clerk.users.createUser({
-                username: data.username,
-                firstName: data.name,
-                lastName: data.surname,
-                password: data.password,
-                publicMetadata: {
-                    role: "student",
-                },
-                skipLegalChecks: true,
-                skipPasswordChecks: true,
-                skipPasswordRequirement: true
-            });
+            let createdUserId: string | null = null;
 
-            await prisma.student.create({
-                data: {
-                    id: user.id,
+            try {
+                const user = await clerk.users.createUser({
                     username: data.username,
-                    name: data.name,
-                    surname: data.surname,
-                    address: data.address,
-                    email: data.email,
-                    phone: data.phone,
-                    image: data.image,
-                    sex: data.sex,
-                    birthday: data.birthday,
-                    classId: data.classId,
-                    gradeId: data.gradeId,
-                    parentId: data.parentId
+                    firstName: data.name,
+                    lastName: data.surname,
+                    password: data.password,
+                    publicMetadata: {
+                        role: "student",
+                    },
+                    skipLegalChecks: true,
+                    skipPasswordChecks: true,
+                    skipPasswordRequirement: true
+                });
+                createdUserId = user.id;
+
+                await prisma.student.create({
+                    data: {
+                        id: user.id,
+                        username: data.username,
+                        name: data.name,
+                        surname: data.surname,
+                        address: data.address,
+                        email: data.email,
+                        phone: data.phone,
+                        image: data.image,
+                        sex: data.sex,
+                        birthday: data.birthday,
+                        classId: data.classId,
+                        gradeId: data.gradeId,
+                        parentId: data.parentId
+                    }
+                })
+                return {
+                    success: true,
+                    error: false
                 }
-            })
-            return {
-                success: true,
-                error: false
+            } catch (prismaError) {
+                // Cleanup: Delete the Clerk user if Prisma creation failed
+                if (createdUserId) {
+                    try {
+                        await clerk.users.deleteUser(createdUserId);
+                        console.log(`Cleaned up orphaned Clerk user: ${createdUserId}`);
+                    } catch (cleanupError) {
+                        console.error("Failed to cleanup Clerk user:", cleanupError);
+                    }
+                }
+                throw prismaError;
             }
         }
     } catch (error) {
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: getPrismaErrorMessage(error)
         }
-
     }
-
 }
 
-export const deleteStudent = async (currentState: { success: boolean, error: boolean }, data: FormData) => {
+export const deleteStudent = async (currentState: ActionState, data: FormData): Promise<ActionState> => {
     const id = data.get("id") as string
     try {
         (await clerkClient()).users.deleteUser(id)
@@ -340,24 +431,24 @@ export const deleteStudent = async (currentState: { success: boolean, error: boo
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: getPrismaErrorMessage(error)
         }
     }
 }
 
-// Parent  
+// Parent
 
-export const createUpdateParent = async (currentState: { success: boolean, error: boolean }, data: ParentSchema) => {
+export const createUpdateParent = async (currentState: ActionState, data: ParentSchema): Promise<ActionState> => {
     try {
         if (data.id) {
+            // UPDATE existing parent
             const clerk = await clerkClient();
             const user = await clerk.users.updateUser(data.id, {
                 username: data.username,
                 firstName: data.name,
                 lastName: data.surname,
             });
-            console.log(user.id);
-
 
             await prisma.parent.update({
                 where: {
@@ -382,56 +473,71 @@ export const createUpdateParent = async (currentState: { success: boolean, error
             }
 
         } else {
+            // CREATE new parent with cleanup on failure
             const clerk = await clerkClient();
-            const user = await clerk.users.createUser({
-                username: data.username,
-                firstName: data.name,
-                lastName: data.surname,
-                password: data.password,
-                publicMetadata: {
-                    role: "parent",
-                },
-                skipLegalChecks: true,
-                skipPasswordChecks: true,
-                skipPasswordRequirement: true
-            });
+            let createdUserId: string | null = null;
 
-            await prisma.parent.create({
-                data: {
-                    id: user.id,
+            try {
+                const user = await clerk.users.createUser({
                     username: data.username,
-                    name: data.name,
-                    surname: data.surname,
-                    address: data.address,
-                    email: data.email,
-                    phone: data.phone,
-                    students: {
-                        connect: data.students?.map((studentId) => ({ id: studentId }))
-                    }
+                    firstName: data.name,
+                    lastName: data.surname,
+                    password: data.password,
+                    publicMetadata: {
+                        role: "parent",
+                    },
+                    skipLegalChecks: true,
+                    skipPasswordChecks: true,
+                    skipPasswordRequirement: true
+                });
+                createdUserId = user.id;
 
+                await prisma.parent.create({
+                    data: {
+                        id: user.id,
+                        username: data.username,
+                        name: data.name,
+                        surname: data.surname,
+                        address: data.address,
+                        email: data.email,
+                        phone: data.phone,
+                        students: {
+                            connect: data.students?.map((studentId) => ({ id: studentId }))
+                        }
+                    }
+                })
+                return {
+                    success: true,
+                    error: false
                 }
-            })
-            return {
-                success: true,
-                error: false
+            } catch (prismaError) {
+                // Cleanup: Delete the Clerk user if Prisma creation failed
+                if (createdUserId) {
+                    try {
+                        await clerk.users.deleteUser(createdUserId);
+                        console.log(`Cleaned up orphaned Clerk user: ${createdUserId}`);
+                    } catch (cleanupError) {
+                        console.error("Failed to cleanup Clerk user:", cleanupError);
+                    }
+                }
+                throw prismaError;
             }
         }
     } catch (error) {
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: getPrismaErrorMessage(error)
         }
-
     }
-
 }
 
-export const deleteParent = async (currentState: { success: boolean, error: boolean }, data: FormData) => {
+export const deleteParent = async (currentState: ActionState, data: FormData): Promise<ActionState> => {
     const id = data.get("id") as string
     try {
         (await clerkClient()).users.deleteUser(id)
-        await prisma.teacher.delete({
+        await prisma.parent.delete({
             where: {
                 id: id
             }
@@ -444,7 +550,8 @@ export const deleteParent = async (currentState: { success: boolean, error: bool
         console.log(error)
         return {
             success: false,
-            error: true
+            error: true,
+            message: getPrismaErrorMessage(error)
         }
     }
 }

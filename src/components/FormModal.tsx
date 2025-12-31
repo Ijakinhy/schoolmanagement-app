@@ -90,7 +90,7 @@ const FormModal = ({
 
   const [open, setOpen] = useState(false);
   type DeleteActions = {
-    [key in ("teacher" | "student" | "parent" | "subject" | "class" | "lesson" | "exam" | "assignment" | "result" | "attendance" | "event" | "announcement")]: (currentState: { success: boolean; error: boolean; }, data: FormData) => Promise<{ success: boolean; error: boolean; }>;
+    [key in ("teacher" | "student" | "parent" | "subject" | "class" | "lesson" | "exam" | "assignment" | "result" | "attendance" | "event" | "announcement")]: (currentState: { success: boolean; error: boolean; message?: string }, data: FormData) => Promise<{ success: boolean; error: boolean; message?: string }>;
   }
 
   const deleteActionsMap: DeleteActions = {
@@ -107,18 +107,20 @@ const FormModal = ({
     announcement: deleteAnnouncement,
     subject: deleteSubject
   };
-  const [formState, formAction] = useFormState(deleteActionsMap[table], { success: false, error: false })
+  const [formState, formAction] = useFormState(deleteActionsMap[table], { success: false, error: false, message: undefined })
 
 
   const router = useRouter()
   useEffect(() => {
     if (formState.success) {
-      toast(`${table} deleted successfully`)
+      toast.success(`${table} deleted successfully`)
       setOpen(false)
       router.refresh()
+    } else if (formState.error) {
+      toast.error(formState.message || `Failed to delete ${table}. Please try again.`)
     }
 
-  }, [formState])
+  }, [formState, table, router])
 
   const renderForm = useCallback(() => {
 

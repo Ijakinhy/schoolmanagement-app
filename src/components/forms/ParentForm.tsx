@@ -38,6 +38,7 @@ const ParentForm = ({
   const [state, formAction] = useFormState(createUpdateParent, {
     success: false,
     error: false,
+    message: undefined,
   });
 
 
@@ -48,13 +49,15 @@ const ParentForm = ({
   const router = useRouter();
   useEffect(() => {
     if (state.success) {
-      toast(
-        `Teacher ${type === "create" ? "created" : "updated"} successfully`
+      toast.success(
+        `Parent ${type === "create" ? "created" : "updated"} successfully`
       );
       reset()
       router.refresh();
+    } else if (state.error) {
+      toast.error(state.message || "Something went wrong. Please try again.");
     }
-  }, [state, router, type]);
+  }, [state, router, type, reset]);
 
 
   return (
